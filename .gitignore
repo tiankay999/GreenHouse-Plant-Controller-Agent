@@ -1,0 +1,7 @@
+CLAUDE.md
+BUILD_PHASES.md
+agent/
+PROJECT_PLAN.md
+.venv/
+__pycache__/
+*.pyc
