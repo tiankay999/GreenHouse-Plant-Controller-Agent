@@ -1,0 +1,14 @@
+{
+  "DRY|EMPTY": "REFILL",
+  "DRY|FULL": "WATER",
+  "DRY|LOW": "WATER",
+  "GOOD|EMPTY": "REFILL",
+  "GOOD|FULL": "IDLE",
+  "GOOD|LOW": "IDLE",
+  "VERY_DRY|EMPTY": "REFILL",
+  "VERY_DRY|FULL": "WATER",
+  "VERY_DRY|LOW": "WATER",
+  "WET|EMPTY": "IDLE",
+  "WET|FULL": "IDLE",
+  "WET|LOW": "IDLE"
+}

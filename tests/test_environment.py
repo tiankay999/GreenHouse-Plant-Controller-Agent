@@ -369,5 +369,35 @@ class TestValidation(unittest.TestCase):
             GreenhouseConfig(episode_length=0)
 
 
+
+class TestCloneAndStartTick(unittest.TestCase):
+    """Support used by the offline search in table_generator.py."""
+
+    def test_clone_evolves_independently(self):
+        env = GreenhouseEnvironment()
+        twin = env.clone()
+        twin.execute("HEAT")
+        self.assertEqual(env.tick, 0)
+        self.assertEqual(env.true_state()[1], "GOOD")
+        self.assertEqual(twin.true_state()[1], "WARM")
+
+    def test_clone_copies_random_generator_when_noisy(self):
+        env = GreenhouseEnvironment(weather_event_prob=0.5, seed=3)
+        twin = env.clone()
+        self.assertIsNot(env.rng, twin.rng)
+        self.assertEqual(run_actions(env, ["IDLE"] * 4), run_actions(twin, ["IDLE"] * 4))
+
+    def test_start_tick_shifts_the_drift_schedule(self):
+        # From tick 1, the very first execute() is hour 2: temperature drift is due.
+        env = GreenhouseEnvironment(start_tick=1)
+        env.execute("IDLE")
+        self.assertEqual(env.true_state()[1], "WARM")
+        self.assertEqual(env.performance()["ticks"], 1)
+
+    def test_bad_start_tick(self):
+        with self.assertRaises(ValueError):
+            GreenhouseEnvironment(start_tick=48)
+
+
 if __name__ == "__main__":
     unittest.main()

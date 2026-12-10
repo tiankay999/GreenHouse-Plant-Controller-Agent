@@ -20,6 +20,7 @@ global ``random`` module, so every run can be reproduced exactly.
 
 from __future__ import annotations
 
+import copy
 import random
 from dataclasses import dataclass
 from enum import IntEnum
@@ -144,6 +145,14 @@ class GreenhouseConfig:
     # --- Non-determinism options (only used when their probability > 0) --
     heatwave_temp_gain: int = 1       # extra temperature rise during a heatwave tick
 
+    # --- Offline search (used by table_generator.offline_search_table) ---
+    # These shape how the search *scores* imagined futures; they are not part
+    # of the world itself, but live here so every tunable number is in one place.
+    search_depth: int = 3                 # length of the action sequences tried
+    search_critical_penalty: int = 5      # score lost per critical tick in a sequence
+    search_death_penalty: int = 1000      # score lost if a sequence kills the plant
+    drift_cycle_ticks: int = 12           # ticks after which the drift schedule repeats
+
     def __post_init__(self) -> None:
         """Reject values that would make the simulation meaningless."""
         if self.episode_length <= 0:
@@ -152,6 +161,8 @@ class GreenhouseConfig:
             raise ValueError("day_length_ticks must be positive")
         if self.critical_ticks_to_death <= 0:
             raise ValueError("critical_ticks_to_death must be positive")
+        if self.search_depth <= 0 or self.drift_cycle_ticks <= 0:
+            raise ValueError("search_depth and drift_cycle_ticks must be positive")
         intervals = (
             self.moisture_drop_interval_day,
             self.moisture_drop_interval_night,
@@ -236,6 +247,7 @@ class GreenhouseEnvironment:
         weather_event_prob: float = 0.0,
         pump_failure_prob: float = 0.0,
         seed: int | None = None,
+        start_tick: int = 0,
     ) -> None:
         """Create the environment and put it in its start state.
 
@@ -247,6 +259,9 @@ class GreenhouseEnvironment:
             weather_event_prob: chance per tick of a heatwave (0 = never).
             pump_failure_prob: chance per tick that WATER/MIST fail (0 = never).
             seed: seed for this environment's private random generator.
+            start_tick: clock value to start from (default 0). The offline
+                search uses it to imagine a state at different hours of the
+                drift schedule; normal episodes always start at 0.
 
         Raises:
             ValueError: on an unknown observability mode, a probability
@@ -266,6 +281,7 @@ class GreenhouseEnvironment:
         self.weather_event_prob = weather_event_prob
         self.pump_failure_prob = pump_failure_prob
         self.seed = seed
+        self.start_tick = start_tick
         self.reset()
 
     # ------------------------------------------------------------------
@@ -281,7 +297,12 @@ class GreenhouseEnvironment:
         Args:
             start_state: optional new start state; defaults to the one given
                 to the constructor.
+
+        Raises:
+            ValueError: if start_tick is negative or not before the episode end.
         """
+        if not 0 <= self.start_tick < self.config.episode_length:
+            raise ValueError("start_tick must be in [0, episode_length)")
         if start_state is not None:
             parse_state(start_state)
             self.start_state = tuple(start_state)  # type: ignore[assignment]
@@ -290,7 +311,7 @@ class GreenhouseEnvironment:
          self.time_of_day, self.tank) = parse_state(self.start_state)
 
         self.rng = random.Random(self.seed)
-        self.tick = 0
+        self.tick = self.start_tick
         self.healthy_ticks = 0
         self.critical_ticks = 0         # total critical ticks in the episode
         self.critical_streak = 0        # consecutive critical ticks right now
@@ -299,6 +320,26 @@ class GreenhouseEnvironment:
         self.energy_used = 0
         self.last_action: str | None = None
         self.last_events: list[str] = []  # random events of the last tick, for traces
+
+    def clone(self) -> "GreenhouseEnvironment":
+        """Return an independent copy of the environment in its current state.
+
+        The offline search imagines hundreds of thousands of futures, so
+        this is a cheap shallow copy: every sensor reading and counter is an
+        immutable value, so sharing them is safe. Only the mutable parts are
+        copied: the event list, and the random generator when a
+        non-determinism option is on (so the copy and the original do not
+        consume each other's random numbers).
+
+        Returns:
+            A new GreenhouseEnvironment that evolves independently.
+        """
+        twin = copy.copy(self)
+        twin.last_events = list(self.last_events)
+        if self.weather_event_prob > 0 or self.pump_failure_prob > 0:
+            twin.rng = random.Random()
+            twin.rng.setstate(self.rng.getstate())
+        return twin
 
     # ------------------------------------------------------------------
     # Provide percepts (the agent's sensors)
@@ -492,9 +533,11 @@ class GreenhouseEnvironment:
                 energy_used     energy units used (HEAT/VENT/MIST)
                 score           healthy_tick_reward * healthy_ticks - water - energy
         """
-        health_percent = 100.0 * self.healthy_ticks / self.tick if self.tick else 0.0
+        ticks_simulated = self.tick - self.start_tick
+        health_percent = (100.0 * self.healthy_ticks / ticks_simulated
+                          if ticks_simulated else 0.0)
         return {
-            "ticks": self.tick,
+            "ticks": ticks_simulated,
             "healthy_ticks": self.healthy_ticks,
             "health_percent": health_percent,
             "critical_ticks": self.critical_ticks,
