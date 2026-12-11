@@ -17,8 +17,17 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
+from typing import Callable
 
-from table_generator import TABLES_DIR, generate_all_tables
+from agent import TableDrivenAgent
+from greenhouse_env import DEFAULT_START_STATE, GreenhouseEnvironment
+from simulation import run_episode
+from table_generator import TABLES_DIR, generate_all_tables, load_table
+
+# Full-size tables the demo can run (the manual table only covers a
+# reduced 2-sensor greenhouse, so it cannot drive the full environment).
+DEMO_TABLES = ("rule_based", "offline_search")
 
 
 def cmd_generate_tables(_args: argparse.Namespace) -> int:
@@ -34,7 +43,43 @@ def cmd_generate_tables(_args: argparse.Namespace) -> int:
     return 0
 
 
-def not_built_yet(phase: int) -> callable:
+def cmd_demo(args: argparse.Namespace) -> int:
+    """Run one episode with a table-driven agent and print a tick-by-tick trace.
+
+    Returns:
+        Process exit code (0 = success, 1 = table file or start state invalid).
+    """
+    table_path = TABLES_DIR / f"{args.table}.json"
+    if not Path(table_path).exists():
+        print(f"{table_path} not found. Run: python main.py generate-tables")
+        return 1
+    start_state = tuple(args.start.split(","))
+    try:
+        env = GreenhouseEnvironment(start_state=start_state, seed=args.seed)
+    except ValueError as error:
+        print(f"Invalid --start: {error}")
+        return 1
+    agent = TableDrivenAgent(load_table(table_path))
+
+    print(f"Demo: table={args.table}  seed={args.seed}  start={','.join(start_state)}")
+    print(f"start  -> {env.render_text()}")
+    result = run_episode(env, agent, verbose=True)
+
+    print("\nPerformance summary")
+    print(f"  survived       {result['survived']}")
+    print(f"  steps          {result['steps']}")
+    print(f"  healthy ticks  {result['healthy_ticks']} ({result['health_percent']:.1f}%)")
+    print(f"  critical ticks {result['critical_ticks']}")
+    print(f"  water used     {result['water_used']}")
+    print(f"  energy used    {result['energy_used']}")
+    print(f"  score          {result['score']}")
+    print(f"  table misses   {result['table_misses']} of {agent.lookups} lookups")
+    counts = ", ".join(f"{action}={n}" for action, n in result["action_counts"].items())
+    print(f"  actions        {counts}")
+    return 0
+
+
+def not_built_yet(phase: int) -> Callable[[argparse.Namespace], int]:
     """Return a placeholder command for a subcommand added in a later phase."""
     def command(_args: argparse.Namespace) -> int:
         print(f"Not implemented yet: this command is added in Phase {phase}.")
@@ -49,8 +94,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("generate-tables", help="write tables/*.json").set_defaults(
         func=cmd_generate_tables)
-    subparsers.add_parser("demo", help="text run of one episode").set_defaults(
-        func=not_built_yet(3))
+    demo = subparsers.add_parser("demo", help="text run of one episode")
+    demo.add_argument("--table", choices=DEMO_TABLES, default="rule_based",
+                      help="which lookup table drives the agent (default: rule_based)")
+    demo.add_argument("--seed", type=int, default=0,
+                      help="environment seed (only matters if randomness is on)")
+    demo.add_argument("--start", default=",".join(DEFAULT_START_STATE),
+                      help="start state as 5 comma-separated names "
+                           "(default: %(default)s)")
+    demo.set_defaults(func=cmd_demo)
     subparsers.add_parser("experiments", help="run all experiments").set_defaults(
         func=not_built_yet(4))
     subparsers.add_parser("gui", help="Tkinter dashboard").set_defaults(
