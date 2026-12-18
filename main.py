@@ -9,8 +9,6 @@ from the project folder:
     python main.py experiments       write results/*.csv and figures/*.png
     python main.py gui               Tkinter dashboard
     python main.py build-report      REPORT.md -> report.pdf
-
-Subcommands not built yet print which build phase adds them.
 """
 
 from __future__ import annotations
@@ -18,7 +16,6 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import Callable
 
 from agent import TableDrivenAgent
 from greenhouse_env import DEFAULT_START_STATE, GreenhouseEnvironment
@@ -103,12 +100,24 @@ def cmd_gui(_args: argparse.Namespace) -> int:
     return run_gui()
 
 
-def not_built_yet(phase: int) -> Callable[[argparse.Namespace], int]:
-    """Return a placeholder command for a subcommand added in a later phase."""
-    def command(_args: argparse.Namespace) -> int:
-        print(f"Not implemented yet: this command is added in Phase {phase}.")
+def cmd_build_report(_args: argparse.Namespace) -> int:
+    """Fill the report template from results/ and export REPORT.md and report.pdf.
+
+    Returns:
+        Process exit code (0 = success, 1 = results or a needed tool missing).
+    """
+    from report_builder import build_report
+
+    try:
+        for path in build_report():
+            print(f"Wrote {path} ({path.stat().st_size / 1024:.0f} KB)")
+    except FileNotFoundError as error:
+        print(f"Missing file: {error.filename}. Run: python main.py experiments")
         return 1
-    return command
+    except (RuntimeError, ImportError) as error:
+        print(f"Could not build the report: {error}")
+        return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -132,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("gui", help="Tkinter dashboard").set_defaults(
         func=cmd_gui)
     subparsers.add_parser("build-report", help="REPORT.md -> report.pdf").set_defaults(
-        func=not_built_yet(6))
+        func=cmd_build_report)
     return parser
 
 

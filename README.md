@@ -34,7 +34,7 @@ macOS; on Ubuntu or Debian, run `sudo apt install python3-tk`.
 | `python main.py experiments` | Rebuilds the tables, runs E1-E7, and rewrites `results/` and `figures/` |
 | `python main.py generate-tables` | Rebuilds the three lookup tables in `tables/` |
 | `python -m unittest discover tests` | Runs the tests |
-| `python main.py build-report` | Builds the PDF report (not implemented yet) |
+| `python main.py build-report` | Fills `report_template.md` from `results/` and writes `REPORT.md` and `report.pdf` (needs LibreOffice) |
 
 The generated tables, results and figures are already in the repository, so
 `demo` and `gui` work straight after setup.
@@ -143,6 +143,9 @@ exception is the E7 generation times, which depend on the computer.
 | `simulation.py` | The main loop connecting agent and environment |
 | `experiments.py` | Experiments E1-E7 |
 | `gui.py` | The Tkinter dashboard |
+| `report_builder.py` | Builds the report from its template and the results |
 | `main.py` | Command-line entry point |
 | `tests/` | Unit tests |
+| `report_template.md` | The report's text; edit this, not `REPORT.md` |
+| `REPORT.md`, `report.pdf` | The generated project report |
 | `tables/`, `results/`, `figures/` | Generated tables, CSV/JSON results and graphs |
