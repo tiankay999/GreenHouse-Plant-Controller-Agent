@@ -92,6 +92,17 @@ def cmd_experiments(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gui(_args: argparse.Namespace) -> int:
+    """Open the Tkinter dashboard.
+
+    Returns:
+        Process exit code (0 = success, 1 = Tkinter, display or tables missing).
+    """
+    from gui import run_gui
+
+    return run_gui()
+
+
 def not_built_yet(phase: int) -> Callable[[argparse.Namespace], int]:
     """Return a placeholder command for a subcommand added in a later phase."""
     def command(_args: argparse.Namespace) -> int:
@@ -119,7 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("experiments", help="run all experiments").set_defaults(
         func=cmd_experiments)
     subparsers.add_parser("gui", help="Tkinter dashboard").set_defaults(
-        func=not_built_yet(5))
+        func=cmd_gui)
     subparsers.add_parser("build-report", help="REPORT.md -> report.pdf").set_defaults(
         func=not_built_yet(6))
     return parser

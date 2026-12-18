@@ -12,13 +12,16 @@ from experiments import (
     ExperimentSettings,
     OutputDirs,
     UnseenValueEnvironment,
+    best_possible_play,
     evaluate,
-    is_survivable,
     multi_zone_table,
     print_summary,
     remove_rows,
     run_all,
 )
+from agent import TableDrivenAgent
+from greenhouse_env import GreenhouseEnvironment
+from simulation import run_episode
 from table_generator import all_states, rule_based_table
 
 # Same code paths as the real run, but only a few episodes of each.
@@ -56,10 +59,25 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(len(multi_zone_table(2)), 288 ** 2)
 
 
-class TestSurvivability(unittest.TestCase):
+class TestBestPossiblePlay(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.best_ticks, cls.survivable = best_possible_play()
+
     def test_unwinnable_and_winnable_starts(self):
-        self.assertFalse(is_survivable(("VERY_DRY", "COLD", "LOW", "NIGHT", "EMPTY")))
-        self.assertTrue(is_survivable(("DRY", "HOT", "GOOD", "DAY", "EMPTY")))
+        self.assertNotIn(("VERY_DRY", "COLD", "LOW", "NIGHT", "EMPTY"), self.survivable)
+        self.assertIn(("DRY", "HOT", "GOOD", "DAY", "EMPTY"), self.survivable)
+
+    def test_no_agent_beats_the_bound(self):
+        table = rule_based_table()
+        for state in all_states()[::7]:
+            env = GreenhouseEnvironment(start_state=state)
+            result = run_episode(env, TableDrivenAgent(table))
+            self.assertLessEqual(result["healthy_ticks"], self.best_ticks[state])
+
+    def test_matches_independent_forward_search(self):
+        # 28 of 48 ticks (58.3%) was found by a separate forward search.
+        self.assertEqual(self.best_ticks[("GOOD", "GOOD", "GOOD", "DAY", "FULL")], 28)
 
 
 class TestSmokeRun(unittest.TestCase):

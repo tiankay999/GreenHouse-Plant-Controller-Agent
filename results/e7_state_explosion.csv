@@ -1,8 +1,8 @@
 dimension,size,table_rows,log10_rows,basis,generation_seconds,json_bytes
-zones,1,288,2.46,measured,0.001889,11107
-zones,2,82944,4.92,measured,0.258538,5732355
-zones,3,23887872,7.38,extrapolated,74.5,1650918240
-zones,4,6879707136,9.84,extrapolated,21444.2,475464453120
+zones,1,288,2.46,measured,0.000677,11107
+zones,2,82944,4.92,measured,0.172351,5732355
+zones,3,23887872,7.38,extrapolated,49.6,1650918240
+zones,4,6879707136,9.84,extrapolated,14295.5,475464453120
 resolution,3,243,2.39,calculated,,
 resolution,4,1024,3.01,calculated,,
 resolution,5,3125,3.49,calculated,,

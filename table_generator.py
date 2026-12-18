@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import random
 import time
 from pathlib import Path
 from typing import Callable
@@ -265,6 +266,23 @@ def offline_search_table(depth: int | None = None,
         A dict mapping each of the 288 states to its best first action.
     """
     return {state: search_action_for_state(state, depth, config) for state in all_states()}
+
+
+# ---------------------------------------------------------------------------
+# Damaging a table (limitation experiment E3 and the GUI)
+# ---------------------------------------------------------------------------
+
+
+def remove_rows(table: LookupTable, percent: float, seed: int) -> LookupTable:
+    """Return a copy of a table with a random ``percent`` of its rows deleted.
+
+    For one seed the deletions are nested (the 20% set contains the 10% set),
+    so a curve over ``percent`` shows one table getting steadily worse.
+    """
+    states = sorted(table)
+    random.Random(seed).shuffle(states)
+    removed = set(states[:round(len(states) * percent / 100)])
+    return {state: action for state, action in table.items() if state not in removed}
 
 
 # ---------------------------------------------------------------------------

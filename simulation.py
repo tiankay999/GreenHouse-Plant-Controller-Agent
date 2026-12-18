@@ -17,7 +17,15 @@ from collections import Counter
 from typing import Any
 
 from agent import BaseAgent
-from greenhouse_env import ACTIONS, GreenhouseEnvironment
+from greenhouse_env import ACTIONS, DEFAULT_START_STATE, GreenhouseEnvironment, State
+
+# Named start states, shared by experiment E2 and the GUI's preset list.
+EDGE_CASES: dict[str, State] = {
+    "All GOOD": DEFAULT_START_STATE,
+    "Empty tank at night": ("GOOD", "GOOD", "GOOD", "NIGHT", "EMPTY"),
+    "Fully critical, hot": ("VERY_DRY", "HOT", "LOW", "DAY", "EMPTY"),
+    "Fully critical, cold": ("VERY_DRY", "COLD", "LOW", "NIGHT", "EMPTY"),
+}
 
 
 def run_episode(env: GreenhouseEnvironment, agent: BaseAgent,

@@ -26,7 +26,6 @@ from __future__ import annotations
 import csv
 import json
 import math
-import random
 import tempfile
 import time
 from dataclasses import dataclass
@@ -48,12 +47,13 @@ from greenhouse_env import (  # noqa: E402
     GreenhouseEnvironment,
     State,
 )
-from simulation import run_episode  # noqa: E402
+from simulation import EDGE_CASES, run_episode  # noqa: E402
 from table_generator import (  # noqa: E402
     LookupTable,
     all_states,
     generate_all_tables,
     load_table,
+    remove_rows,
     rule_based_table,
     save_table,
     timed_generation,
@@ -65,6 +65,7 @@ EnvFactory = Callable[[State, int], GreenhouseEnvironment]
 
 TABLE_AGENTS = ("rule_based", "offline_search")
 ALL_AGENTS = TABLE_AGENTS + ("random", "idle")
+BEST_POSSIBLE = "best_possible"   # E1's upper bound: a yardstick, not an agent
 
 
 @dataclass(frozen=True)
@@ -235,29 +236,56 @@ def shared_legend(fig: plt.Figure, ax: plt.Axes) -> None:
 # ---------------------------------------------------------------------------
 
 
-def is_survivable(start_state: State) -> bool:
-    """Return True if *any* sequence of actions keeps the plant alive to the end.
+def best_possible_play() -> tuple[dict[State, int], set[State]]:
+    """Work out the limit of what ANY agent could achieve from each start.
 
-    Follows every reachable situation tick by tick. The future depends only on
-    the state and the current critical streak (the clock is the same for all of
-    them), so duplicates are merged and the answer is exact. It separates
-    starts the table gets wrong from starts no agent could win.
+    Solves the deterministic world exactly, backwards from the last tick
+    (dynamic programming). The future depends only on the tick, the state and
+    the current critical streak, so each such situation is solved once. This
+    is not an agent: it knows the clock and plans a whole episode ahead,
+    which a state -> action table cannot do. It is a yardstick that separates
+    what the table gets wrong from what the world makes impossible.
+
+    Returns:
+        (most healthy ticks reachable from each start state,
+         the start states from which the plant can be kept alive).
     """
-    env = GreenhouseEnvironment(start_state=start_state)
-    situations = {(env.true_state(), env.critical_streak): env}
-    for _ in range(env.config.episode_length):
-        following = {}
-        for current in situations.values():
+    config = GreenhouseConfig()
+    states = all_states()
+    streaks = range(config.critical_ticks_to_death)
+    # Value of a situation = (most healthy ticks still to come, can it survive?).
+    # After the last tick nothing more is gained and the plant has made it.
+    later = {(state, streak): (0, True) for state in states for streak in streaks}
+    for tick in reversed(range(config.episode_length)):
+        now = {}
+        for state in states:
+            env = GreenhouseEnvironment(config, state, start_tick=tick)
+            # The critical streak changes what happens next, not which state
+            # follows, so each action is simulated once for all streaks.
+            outcomes = []
             for action in ACTIONS:
-                child = current.clone()
+                child = env.clone()
                 child.execute(action)
-                if not child.is_plant_dead():
-                    following.setdefault((child.true_state(), child.critical_streak), child)
-        situations = following
-    return bool(situations)
+                outcomes.append((child.true_state(), child.is_healthy(), child.is_critical()))
+            for streak in streaks:
+                options = []
+                for next_state, healthy, critical in outcomes:
+                    next_streak = streak + 1 if critical else 0
+                    if next_streak >= config.critical_ticks_to_death:
+                        options.append((0, False))  # the plant dies here
+                    else:
+                        ticks, alive = later[(next_state, next_streak)]
+                        options.append((ticks + healthy, alive))
+                # Two separate questions, so each gets its own best action.
+                now[(state, streak)] = (max(ticks for ticks, _ in options),
+                                        any(alive for _, alive in options))
+        later = now
+    return ({state: later[(state, 0)][0] for state in states},
+            {state for state in states if later[(state, 0)][1]})
 
 
-def find_lost_starts(tables: Tables, settings: ExperimentSettings) -> list[Row]:
+def find_lost_starts(tables: Tables, settings: ExperimentSettings,
+                     survivable: set[State]) -> list[Row]:
     """List every start where a table agent loses the plant, and if it was avoidable."""
     rows = []
     for name in TABLE_AGENTS:
@@ -265,7 +293,7 @@ def find_lost_starts(tables: Tables, settings: ExperimentSettings) -> list[Row]:
             env = GreenhouseEnvironment(start_state=state)
             if not run_episode(env, make_agent(name, tables))["survived"]:
                 rows.append({"agent": name, "start_state": "|".join(state),
-                             "survivable_by_some_agent": is_survivable(state)})
+                             "survivable_by_some_agent": state in survivable})
     return rows
 
 
@@ -278,7 +306,8 @@ def experiment_e1(tables: Tables, settings: ExperimentSettings, out: OutputDirs)
     """
     episodes = episodes_from_all_starts(settings)
     rows = [{"agent": name, **evaluate(name, tables, episodes)} for name in ALL_AGENTS]
-    lost = find_lost_starts(tables, settings)
+    best_ticks, survivable = best_possible_play()
+    lost = find_lost_starts(tables, settings, survivable)
     for row in rows:
         mine = [r for r in lost if r["agent"] == row["agent"]]
         is_table = row["agent"] in TABLE_AGENTS
@@ -286,7 +315,14 @@ def experiment_e1(tables: Tables, settings: ExperimentSettings, out: OutputDirs)
         row["lost_starts"] = len(mine) if is_table else ""
         row["avoidable_losses"] = (sum(r["survivable_by_some_agent"] for r in mine)
                                    if is_table else "")
-    write_csv(rows, out.results / "e1_exhaustive.csv")
+    # Upper bound row: only survival and health have a meaningful limit here.
+    length = GreenhouseConfig().episode_length
+    starts = settings.start_states
+    best = {"agent": BEST_POSSIBLE, "episodes": len(starts),
+            "survival_percent": round(100.0 * mean(s in survivable for s in starts), 2),
+            "mean_health_percent": round(mean(100.0 * best_ticks[s] / length for s in starts), 2)}
+    all_rows = rows + [{column: best.get(column, "") for column in rows[0]}]
+    write_csv(all_rows, out.results / "e1_exhaustive.csv")
     if lost:
         write_csv(lost, out.results / "e1_lost_starts.csv")
 
@@ -300,6 +336,11 @@ def experiment_e1(tables: Tables, settings: ExperimentSettings, out: OutputDirs)
             bars = ax.bar(i, row[column], 0.6, color=color, label=name)
             ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=9, color=INK)
         ax.axhline(0, color=AXIS, linewidth=0.8)
+        if column in best:
+            ax.axhline(best[column], color=MUTED_INK, linewidth=1.5, linestyle=(0, (6, 4)))
+            ax.annotate(f"best possible {best[column]:.1f}", (len(rows) - 0.6, best[column]),
+                        xytext=(0, -5), textcoords="offset points", ha="right", va="top",
+                        fontsize=9, color=MUTED_INK)
         ax.set_xticks(range(len(rows)), ["Rule", "Search", "Random", "Idle"])
         ax.set_xlabel("Agent")
         ax.set_ylabel(label)
@@ -307,20 +348,12 @@ def experiment_e1(tables: Tables, settings: ExperimentSettings, out: OutputDirs)
         ax.margins(y=0.12)
     save_figure(fig, f"E1: performance over all {len(episodes)} start states",
                 out.figures / "e1_exhaustive.png")
-    return rows
+    return all_rows
 
 
 # ---------------------------------------------------------------------------
 # E2 - edge cases
 # ---------------------------------------------------------------------------
-
-EDGE_CASES: dict[str, State] = {
-    "All GOOD": DEFAULT_START_STATE,
-    "Empty tank at night": ("GOOD", "GOOD", "GOOD", "NIGHT", "EMPTY"),
-    "Fully critical, hot": ("VERY_DRY", "HOT", "LOW", "DAY", "EMPTY"),
-    "Fully critical, cold": ("VERY_DRY", "COLD", "LOW", "NIGHT", "EMPTY"),
-}
-
 
 def experiment_e2(tables: Tables, settings: ExperimentSettings, out: OutputDirs) -> list[Row]:
     """Run every agent from named extreme starts.
@@ -352,18 +385,6 @@ def experiment_e2(tables: Tables, settings: ExperimentSettings, out: OutputDirs)
 # ---------------------------------------------------------------------------
 # E3 - missing table entries
 # ---------------------------------------------------------------------------
-
-
-def remove_rows(table: LookupTable, percent: float, seed: int) -> LookupTable:
-    """Return a copy of a table with a random ``percent`` of its rows deleted.
-
-    For one seed the deletions are nested (the 20% set contains the 10% set),
-    so a curve over ``percent`` shows one table getting steadily worse.
-    """
-    states = sorted(table)
-    random.Random(seed).shuffle(states)
-    removed = set(states[:round(len(states) * percent / 100)])
-    return {state: action for state, action in table.items() if state not in removed}
 
 
 def experiment_e3(tables: Tables, settings: ExperimentSettings, out: OutputDirs) -> list[Row]:

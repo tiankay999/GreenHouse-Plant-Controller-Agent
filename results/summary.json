@@ -41,6 +41,16 @@
       "miss_percent": 0.0,
       "lost_starts": "",
       "avoidable_losses": ""
+    },
+    "best_possible": {
+      "episodes": 288,
+      "survival_percent": 98.96,
+      "mean_health_percent": 50.85,
+      "mean_score": "",
+      "mean_steps": "",
+      "miss_percent": "",
+      "lost_starts": "",
+      "avoidable_losses": ""
     }
   },
   "e3": {
@@ -205,22 +215,22 @@
     "zones": {
       "1": {
         "log10_rows": 2.46,
-        "generation_seconds": 0.001889,
+        "generation_seconds": 0.000677,
         "json_bytes": 11107
       },
       "2": {
         "log10_rows": 4.92,
-        "generation_seconds": 0.258538,
+        "generation_seconds": 0.172351,
         "json_bytes": 5732355
       },
       "3": {
         "log10_rows": 7.38,
-        "generation_seconds": 74.5,
+        "generation_seconds": 49.6,
         "json_bytes": 1650918240
       },
       "4": {
         "log10_rows": 9.84,
-        "generation_seconds": 21444.2,
+        "generation_seconds": 14295.5,
         "json_bytes": 475464453120
       }
     },
