@@ -1,0 +1,17 @@
+scenario,start_state,agent,episodes,survival_percent,mean_health_percent,mean_score,mean_steps,miss_percent
+All GOOD,GOOD|GOOD|GOOD|DAY|FULL,rule_based,1,100.0,16.67,33,48,0.0
+All GOOD,GOOD|GOOD|GOOD|DAY|FULL,offline_search,1,100.0,22.92,68,48,0.0
+All GOOD,GOOD|GOOD|GOOD|DAY|FULL,random,100,0.0,0.81,-6.91,7.47,0.0
+All GOOD,GOOD|GOOD|GOOD|DAY|FULL,idle,1,0.0,2.08,10,6,0.0
+Empty tank at night,GOOD|GOOD|GOOD|NIGHT|EMPTY,rule_based,1,100.0,18.75,30,48,0.0
+Empty tank at night,GOOD|GOOD|GOOD|NIGHT|EMPTY,offline_search,1,100.0,31.25,104,48,0.0
+Empty tank at night,GOOD|GOOD|GOOD|NIGHT|EMPTY,random,100,0.0,3.06,4.81,7.53,0.0
+Empty tank at night,GOOD|GOOD|GOOD|NIGHT|EMPTY,idle,1,0.0,4.17,20,5,0.0
+"Fully critical, hot",VERY_DRY|HOT|LOW|DAY|EMPTY,rule_based,1,100.0,14.58,20,48,0.0
+"Fully critical, hot",VERY_DRY|HOT|LOW|DAY|EMPTY,offline_search,1,100.0,29.17,95,48,0.0
+"Fully critical, hot",VERY_DRY|HOT|LOW|DAY|EMPTY,random,100,0.0,0.0,-3.9,3,0.0
+"Fully critical, hot",VERY_DRY|HOT|LOW|DAY|EMPTY,idle,1,0.0,0.0,0,3,0.0
+"Fully critical, cold",VERY_DRY|COLD|LOW|NIGHT|EMPTY,rule_based,1,0.0,0.0,-6,3,0.0
+"Fully critical, cold",VERY_DRY|COLD|LOW|NIGHT|EMPTY,offline_search,1,0.0,0.0,-6,3,0.0
+"Fully critical, cold",VERY_DRY|COLD|LOW|NIGHT|EMPTY,random,100,0.0,0.0,-3.9,3,0.0
+"Fully critical, cold",VERY_DRY|COLD|LOW|NIGHT|EMPTY,idle,1,0.0,0.0,0,3,0.0

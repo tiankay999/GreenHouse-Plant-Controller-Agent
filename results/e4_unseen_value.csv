@@ -1,0 +1,7 @@
+scenario,agent,episodes,survival_percent,mean_health_percent,mean_score,mean_steps,miss_percent
+Normal sensor,rule_based,288,97.92,15.95,21.89,47.06,0.0
+Normal sensor,offline_search,288,98.26,27.92,90.46,47.22,0.0
+COLD reads FREEZING,rule_based,288,68.75,11.31,22.11,34.22,16.2
+COLD reads FREEZING,offline_search,288,69.79,15.37,43.92,35.24,9.49
+Always FREEZING,rule_based,288,0.0,0.24,1.15,5.34,100.0
+Always FREEZING,offline_search,288,0.0,0.24,1.15,5.34,100.0

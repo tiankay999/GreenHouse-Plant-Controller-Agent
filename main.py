@@ -79,6 +79,19 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_experiments(_args: argparse.Namespace) -> int:
+    """Run E1-E7, writing results/ and figures/, and print the headline numbers.
+
+    Returns:
+        Process exit code (0 = success).
+    """
+    # Imported here so the other commands work without matplotlib installed.
+    from experiments import print_summary, run_all
+
+    print_summary(run_all())
+    return 0
+
+
 def not_built_yet(phase: int) -> Callable[[argparse.Namespace], int]:
     """Return a placeholder command for a subcommand added in a later phase."""
     def command(_args: argparse.Namespace) -> int:
@@ -104,7 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
                            "(default: %(default)s)")
     demo.set_defaults(func=cmd_demo)
     subparsers.add_parser("experiments", help="run all experiments").set_defaults(
-        func=not_built_yet(4))
+        func=cmd_experiments)
     subparsers.add_parser("gui", help="Tkinter dashboard").set_defaults(
         func=not_built_yet(5))
     subparsers.add_parser("build-report", help="REPORT.md -> report.pdf").set_defaults(

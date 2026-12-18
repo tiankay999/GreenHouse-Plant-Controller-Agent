@@ -1,0 +1,12 @@
+agent,start_state,survivable_by_some_agent
+rule_based,VERY_DRY|COLD|LOW|NIGHT|EMPTY,False
+rule_based,VERY_DRY|COLD|GOOD|NIGHT|EMPTY,False
+rule_based,VERY_DRY|COLD|HIGH|NIGHT|EMPTY,False
+rule_based,DRY|HOT|LOW|DAY|EMPTY,True
+rule_based,DRY|HOT|GOOD|DAY|EMPTY,True
+rule_based,DRY|HOT|HIGH|DAY|EMPTY,True
+offline_search,VERY_DRY|COLD|LOW|NIGHT|EMPTY,False
+offline_search,VERY_DRY|COLD|GOOD|NIGHT|EMPTY,False
+offline_search,VERY_DRY|COLD|HIGH|NIGHT|EMPTY,False
+offline_search,VERY_DRY|COLD|HIGH|NIGHT|LOW,True
+offline_search,VERY_DRY|COLD|HIGH|NIGHT|FULL,True

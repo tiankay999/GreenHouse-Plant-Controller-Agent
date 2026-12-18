@@ -1,0 +1,307 @@
+{
+  "episode_length": 48,
+  "start_states": 288,
+  "e1": {
+    "rule_based": {
+      "episodes": 288,
+      "survival_percent": 97.92,
+      "mean_health_percent": 15.95,
+      "mean_score": 21.89,
+      "mean_steps": 47.06,
+      "miss_percent": 0.0,
+      "lost_starts": 6,
+      "avoidable_losses": 3
+    },
+    "offline_search": {
+      "episodes": 288,
+      "survival_percent": 98.26,
+      "mean_health_percent": 27.92,
+      "mean_score": 90.46,
+      "mean_steps": 47.22,
+      "miss_percent": 0.0,
+      "lost_starts": 5,
+      "avoidable_losses": 2
+    },
+    "random": {
+      "episodes": 288,
+      "survival_percent": 0.0,
+      "mean_health_percent": 0.36,
+      "mean_score": -7.13,
+      "mean_steps": 6.44,
+      "miss_percent": 0.0,
+      "lost_starts": "",
+      "avoidable_losses": ""
+    },
+    "idle": {
+      "episodes": 288,
+      "survival_percent": 0.0,
+      "mean_health_percent": 0.24,
+      "mean_score": 1.15,
+      "mean_steps": 5.34,
+      "miss_percent": 0.0,
+      "lost_starts": "",
+      "avoidable_losses": ""
+    }
+  },
+  "e3": {
+    "rule_based": {
+      "0%_removed": {
+        "survival_percent": 97.92,
+        "mean_health_percent": 15.95
+      },
+      "50%_removed": {
+        "survival_percent": 3.75,
+        "mean_health_percent": 1.52
+      },
+      "90%_removed": {
+        "survival_percent": 0.0,
+        "mean_health_percent": 0.33
+      }
+    },
+    "offline_search": {
+      "0%_removed": {
+        "survival_percent": 98.26,
+        "mean_health_percent": 27.92
+      },
+      "50%_removed": {
+        "survival_percent": 0.0,
+        "mean_health_percent": 1.51
+      },
+      "90%_removed": {
+        "survival_percent": 0.0,
+        "mean_health_percent": 0.34
+      }
+    }
+  },
+  "e4": {
+    "Normal sensor": {
+      "rule_based": {
+        "survival_percent": 97.92,
+        "mean_health_percent": 15.95,
+        "miss_percent": 0.0
+      },
+      "offline_search": {
+        "survival_percent": 98.26,
+        "mean_health_percent": 27.92,
+        "miss_percent": 0.0
+      }
+    },
+    "COLD reads FREEZING": {
+      "rule_based": {
+        "survival_percent": 68.75,
+        "mean_health_percent": 11.31,
+        "miss_percent": 16.2
+      },
+      "offline_search": {
+        "survival_percent": 69.79,
+        "mean_health_percent": 15.37,
+        "miss_percent": 9.49
+      }
+    },
+    "Always FREEZING": {
+      "rule_based": {
+        "survival_percent": 0.0,
+        "mean_health_percent": 0.24,
+        "miss_percent": 100.0
+      },
+      "offline_search": {
+        "survival_percent": 0.0,
+        "mean_health_percent": 0.24,
+        "miss_percent": 100.0
+      }
+    }
+  },
+  "e5": {
+    "full": {
+      "rule_based": {
+        "survival_percent": 97.92,
+        "mean_health_percent": 15.95
+      },
+      "offline_search": {
+        "survival_percent": 98.26,
+        "mean_health_percent": 27.92
+      }
+    },
+    "broken_humidity_sensor": {
+      "rule_based": {
+        "survival_percent": 97.92,
+        "mean_health_percent": 0.8
+      },
+      "offline_search": {
+        "survival_percent": 98.96,
+        "mean_health_percent": 1.19
+      }
+    }
+  },
+  "e6": {
+    "heatwave": {
+      "rule_based": {
+        "p=0.0": {
+          "survival_percent": 100.0,
+          "mean_health_percent": 16.67
+        },
+        "p=0.5": {
+          "survival_percent": 0.0,
+          "mean_health_percent": 1.21
+        }
+      },
+      "offline_search": {
+        "p=0.0": {
+          "survival_percent": 100.0,
+          "mean_health_percent": 22.92
+        },
+        "p=0.5": {
+          "survival_percent": 1.0,
+          "mean_health_percent": 0.71
+        }
+      }
+    },
+    "pump_failure": {
+      "rule_based": {
+        "p=0.0": {
+          "survival_percent": 100.0,
+          "mean_health_percent": 16.67
+        },
+        "p=0.5": {
+          "survival_percent": 43.0,
+          "mean_health_percent": 9.98
+        }
+      },
+      "offline_search": {
+        "p=0.0": {
+          "survival_percent": 100.0,
+          "mean_health_percent": 22.92
+        },
+        "p=0.5": {
+          "survival_percent": 70.0,
+          "mean_health_percent": 17.38
+        }
+      }
+    },
+    "both": {
+      "rule_based": {
+        "p=0.0": {
+          "survival_percent": 100.0,
+          "mean_health_percent": 16.67
+        },
+        "p=0.5": {
+          "survival_percent": 0.0,
+          "mean_health_percent": 1.17
+        }
+      },
+      "offline_search": {
+        "p=0.0": {
+          "survival_percent": 100.0,
+          "mean_health_percent": 22.92
+        },
+        "p=0.5": {
+          "survival_percent": 1.0,
+          "mean_health_percent": 1.02
+        }
+      }
+    }
+  },
+  "e7": {
+    "zones": {
+      "1": {
+        "log10_rows": 2.46,
+        "generation_seconds": 0.001889,
+        "json_bytes": 11107
+      },
+      "2": {
+        "log10_rows": 4.92,
+        "generation_seconds": 0.258538,
+        "json_bytes": 5732355
+      },
+      "3": {
+        "log10_rows": 7.38,
+        "generation_seconds": 74.5,
+        "json_bytes": 1650918240
+      },
+      "4": {
+        "log10_rows": 9.84,
+        "generation_seconds": 21444.2,
+        "json_bytes": 475464453120
+      }
+    },
+    "resolution": {
+      "3": {
+        "log10_rows": 2.39,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "4": {
+        "log10_rows": 3.01,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "5": {
+        "log10_rows": 3.49,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "6": {
+        "log10_rows": 3.89,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "7": {
+        "log10_rows": 4.23,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "8": {
+        "log10_rows": 4.52,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "9": {
+        "log10_rows": 4.77,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "10": {
+        "log10_rows": 5.0,
+        "generation_seconds": "",
+        "json_bytes": ""
+      }
+    },
+    "sequence": {
+      "1": {
+        "log10_rows": 2.46,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "2": {
+        "log10_rows": 4.92,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "3": {
+        "log10_rows": 7.38,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "6": {
+        "log10_rows": 14.76,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "12": {
+        "log10_rows": 29.51,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "24": {
+        "log10_rows": 59.03,
+        "generation_seconds": "",
+        "json_bytes": ""
+      },
+      "48": {
+        "log10_rows": 118.05,
+        "generation_seconds": "",
+        "json_bytes": ""
+      }
+    }
+  }
+}
